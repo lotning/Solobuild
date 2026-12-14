@@ -2,7 +2,7 @@
 // Таймер стартує сам, коли під час тренування вписано результат підходу.
 
 const REST_START_DELAY_MS = 1500;
-const STOPWATCH_LEAD_IN_SECONDS = 5;
+const STOPWATCH_LEAD_IN_SECONDS = 10;
 const REST_DONE_VISIBLE_MS = 6000;
 
 let restTimer = null;
@@ -177,7 +177,7 @@ function cancelStopwatch() {
   updateWakeLock();
 }
 
-// Кнопка секундоміра для вправ на час: 5 с на підготовку, потім відлік, «Стоп» вписує результат.
+// Кнопка секундоміра для вправ на час: 10 с на підготовку (або exercise.leadIn), потім відлік, «Стоп» вписує результат.
 function renderStopwatchButton(exercise, onDone, context, exerciseIsLast) {
   const button = el("button", "plain", "Секундомір");
   button.type = "button";
@@ -186,7 +186,8 @@ function renderStopwatchButton(exercise, onDone, context, exerciseIsLast) {
     prepareAudio();
     cancelStopwatch();
     stopRest();
-    const clock = el("strong", "stopwatch-clock", formatClock(STOPWATCH_LEAD_IN_SECONDS));
+    const leadIn = exercise.leadIn || STOPWATCH_LEAD_IN_SECONDS;
+    const clock = el("strong", "stopwatch-clock", formatClock(leadIn));
     const note = el("span", "stopwatch-note", "Займіть положення");
     const stop = el("button", "fill", "Стоп");
     stop.type = "button";
@@ -194,8 +195,8 @@ function renderStopwatchButton(exercise, onDone, context, exerciseIsLast) {
     cancel.type = "button";
     const wrap = el("div", "stopwatch", el("div", "stopwatch-time", clock, note), el("div", "data-actions", stop, cancel));
     wrap.setAttribute("role", "timer");
-    const startedAt = Date.now() + STOPWATCH_LEAD_IN_SECONDS * 1000;
-    let lastLead = STOPWATCH_LEAD_IN_SECONDS;
+    const startedAt = Date.now() + leadIn * 1000;
+    let lastLead = leadIn;
     let targetReached = false;
 
     const update = () => {
