@@ -398,6 +398,65 @@ SCHEDULE_HISTORY.push({ until: "2026-12-07", testWeekday: 3, days: { ...TRAINING
   };
 }
 
+// З 14.12.2026: у середу короткий блок навичок, щоб калістеніки було більше протягом тижня
+// («жабка» і стійка грудьми до стіни — ті самі id, тож прогрес спільний з пн і чт).
+// Четвер: без випадів назад (ноги й так отримують у вівторок), віджимання в колах — від 15 (новий id).
+// Вівторок: болгарські випади з обома гантелями (15 + 10 кг) і опусканням за 3 с (новий id, ціль з 6).
+SCHEDULE_HISTORY.push({ until: "2026-12-14", testWeekday: 3, days: { ...TRAINING_DAYS } });
+{
+  const STRENGTH_REST = 150;
+  const exercisesOf = (day) => day.blocks.flatMap((block) => block.exercises);
+  const frog = exercisesOf(TRAINING_DAYS[0]).find((exercise) => exercise.id === "skill_frog");
+  const chestWall = exercisesOf(TRAINING_DAYS[3]).find((exercise) => exercise.id === "skill_chest_wall");
+
+  const wednesday = TRAINING_DAYS[2];
+  TRAINING_DAYS[2] = {
+    ...wednesday,
+    title: "Навички, тяга, руки",
+    blocks: [
+      {
+        title: "Навички",
+        note: "Близько 10 хв на початку, поки плечі свіжі. Без відмови: якість кожної спроби важливіша за кількість.",
+        exercises: [frog, chestWall],
+      },
+      ...wednesday.blocks,
+    ],
+  };
+
+  const tuesday = TRAINING_DAYS[1];
+  const heavySplit = {
+    id: "tue_split_heavy",
+    guide: "split_squat",
+    name: "Болгарські випади, обидві гантелі",
+    weight: "15 + 10 кг",
+    side: "нога",
+    sets: 3,
+    target: 6,
+    max: 10,
+    rest: STRENGTH_REST,
+    repExtra: 2,
+    levels: [{}, { name: "Болгарські випади, обидві гантелі, пауза 2 с унизу", repExtra: 3.5 }, { name: "Болгарські випади, обидві гантелі, резинка вище колін", cue: "Резинка тягне коліна всередину — тримайте їх рівно над стопами." }],
+    cue: "15 кг у руці з боку задньої ноги, 10 кг в іншій; міняйте руки разом з ногою. Вниз за 3 с, вгору — потужно.",
+  };
+  TRAINING_DAYS[1] = {
+    ...tuesday,
+    blocks: tuesday.blocks.map((block) => ({ ...block, exercises: block.exercises.map((exercise) => (exercise.id === "tue_split_power" ? heavySplit : exercise)) })),
+  };
+
+  const thursday = TRAINING_DAYS[3];
+  TRAINING_DAYS[3] = {
+    ...thursday,
+    blocks: thursday.blocks
+      .map((block) => ({
+        ...block,
+        exercises: block.exercises
+          .filter((exercise) => exercise.id !== "fri_lunge")
+          .map((exercise) => (exercise.id === "fri_pushup" ? { ...exercise, id: "thu_pushup", target: 15 } : exercise)),
+      }))
+      .filter((block) => block.exercises.length),
+  };
+}
+
 function scheduleFor(key) {
   const old = SCHEDULE_HISTORY.find((entry) => key < entry.until);
   return old ? { days: old.days, testWeekday: old.testWeekday } : { days: TRAINING_DAYS, testWeekday: CURRENT_TEST_WEEKDAY };
