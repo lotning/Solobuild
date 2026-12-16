@@ -457,6 +457,19 @@ SCHEDULE_HISTORY.push({ until: "2026-12-14", testWeekday: 3, days: { ...TRAINING
   };
 }
 
+// З 17.12.2026: у середу без Y-підйомів, «мертвого жука» й вакууму — середа й так довга після блоку навичок.
+SCHEDULE_HISTORY.push({ until: "2026-12-17", testWeekday: 3, days: { ...TRAINING_DAYS } });
+{
+  const drop = new Set(["thu_y_raise", "core_bug", "tue_vacuum"]);
+  const wednesday = TRAINING_DAYS[2];
+  TRAINING_DAYS[2] = {
+    ...wednesday,
+    blocks: wednesday.blocks
+      .map((block) => ({ ...block, exercises: block.exercises.filter((exercise) => !drop.has(exercise.id)) }))
+      .filter((block) => block.exercises.length),
+  };
+}
+
 function scheduleFor(key) {
   const old = SCHEDULE_HISTORY.find((entry) => key < entry.until);
   return old ? { days: old.days, testWeekday: old.testWeekday } : { days: TRAINING_DAYS, testWeekday: CURRENT_TEST_WEEKDAY };
